@@ -1,0 +1,56 @@
+/* ============================================================================= */
+/* banniere */
+
+.banniere_ident,
+.banniere_ident:active,
+.banniere_ident:visited,
+.banniere_ident:hover
+{ 
+	border-style:outset; 
+	border-width:3; 
+	font-family: verdana;
+	font-size:14; 
+	font-weight:bold; 
+	color:#329932; 
+	background-color:#CCFF33;
+	float: right ;
+}
+
+.banniere_desident,
+.banniere_desident:active,
+.banniere_desident:visited,
+.banniere_desident:hover
+{ 
+	border-style:outset; 
+	border-width:3; 
+	font-family: verdana;
+	font-size:14; 
+	font-weight:bold; 
+	color:#329932; 
+	background-color:#ffaa2b;
+	float: right ;
+}
+
+/* ============================================================================= */
+/* ADMIN */
+
+.titre      { text-indent:0;  margin-top:20; margin-bottom:0;  font-size:28; font-weight:bold; }
+.texte      { text-indent:20; margin-top:0;  margin-bottom:0;  font-size:20; }
+
+/* ============================================================================= */
+/* MENUS */
+
+.menu_titre         { font-size: 22; text-decoration:underline; margin-top: 3; margin-bottom: 10; }
+.menu_form          { font-size: 18; color: #0000FF; margin-top: 3; margin-bottom: 10; }
+.menu_erreur        { font-size: 18; color: #b00000;  }
+
+A.menu_lien,
+A.menu_lien:active,	
+A.menu_lien:visited		{ color:#0000ff; }
+A.menu_lien:hover		{ color:#000000; }
+
+/* ============================================================================= */
+/* PARAGRAPHES */
+
+/* .Paragraphe_rouge {font-size: 14; color: #FF0000;  } POUR TEST */
+

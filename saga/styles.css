@@ -1,0 +1,80 @@
+/* ============================================================================= */
+/* GENERAL */
+
+BODY.sommaire         { background-image:url('../saga/sommaire.jpg'); color:#fff880; }
+BODY.recherche,
+BODY.arbre,
+BODY.diapo,
+BODY.page         { background-image:url('../saga/tapis.jpg'); color:#fff880; }
+//BODY.page		{ background-color:#004000; color:#fff880; }
+
+/* ============================================================================= */
+/* banniere */
+BODY.banniere         { background-image:url('../saga/banniere.jpg'); color:#000000;  }
+
+/* ============================================================================= */
+/* SOMMAIRE */
+//P.sommaire			{ }
+A.sommaire,
+A.sommaire:active,	
+A.sommaire:visited		{ color:#a0f0ff; }
+A.sommaire:hover		{ color:#ff0000; }
+
+/* ============================================================================= */
+/* ARBRE */
+A.war bre,
+A.wabre:active,	
+A.warbre:visited		{ color:#a0f0ff; }
+A.warbre:hover		{ color:#ff0000; }
+
+/* ============================================================================= */
+/* PAGE */
+A.page,
+A.page:active,	
+A.page:visited		{ color:#a0f0ff; }
+A.page:hover		{ color:#ff0000; }
+
+
+/* ============================================================================= */
+/* DIAPO */
+A.diapo,
+A.diapo:active,	
+A.diapo:visited		{ color:#a0f0ff; }
+A.diapo:hover		{ color:#ff0000; }
+
+/* ============================================================================= */
+/* SAGA */
+A.wsaga,
+A.wsaga:active,	
+A.wsaga:visited		{ color:#a0f0ff; }
+A.wsaga:hover		{ color:#ff0000; }
+
+A,
+A:active,	
+A:visited		{ color:#a0f0ff; }
+A:hover			{ color:#ff0000; }
+
+
+//P.ar bre_comment	{ color: #00000;  }
+
+/*
+A.ar bre_lien,
+A.ar bre_lien:active,
+A.ar bre_lien:visited	{ color: #ffffff; text-decoration:none; }
+A.ar bre_lien:hover		{ color: #ffff00; text-decoration:none ;  }
+
+wTABLE.ar bre        { background-color:#004000; border-style:solid; border-color:#0040f0;  }
+
+wBODY.page		{ background-color:#004000; color:#fff8f0; padding-left:10; padding-right:10;}
+BODY.diapo	,
+
+wBODY.sommaire		{ background-color:#663300; }
+
+wBODY.sommaire         { background-image:url('../saga/sommaire.jpg'); }
+wBODY.page         { background-image:url('../saga/page.jpg'); }
+
+P.sommaire:active,
+P.sommaire:visited	{ color:#a0f0ff; }
+//P.sommaire:hover	{ color:#0000ff; text-decoration:none ;  }
+//P.sommaire:hover	{ background-color:#ffffff; color:#0000ff; text-decoration:none ;  }
+*/
