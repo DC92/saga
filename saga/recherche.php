@@ -40,9 +40,10 @@
 	<INPUT type=submit value=Rechercher name=Rechercher>
 	</FORM>
 
-<?
+<?php
 
 	$individu = table ("individu");
+	$prenoms = array (); $noms = array ();
 	$nb = 0; $r = ''; $t = array ();
 	if ($AP_pre.$AP_nom != '')
 	{

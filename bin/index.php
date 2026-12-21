@@ -50,7 +50,7 @@
 		  ."<INPUT type=submit value='Créer' name=action/cree_site>"
 		  ."</FORM>");
 
-	make_server ();
+	sync_bin ();
 ?>
 
 </BODY>

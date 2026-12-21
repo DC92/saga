@@ -1,4 +1,4 @@
-<?    
+<?php    
 	$erreurs = array (
 		101 => "le serveur a changé de protocoles",
 		202 => "requête achevée de manière asynchrone (TBS)",
@@ -69,8 +69,8 @@
 	else
 		$erreur = "inconnue";
 
-    if (isset ($HTTP_GET_VARS ['erreur']))
-        $erreur .= " / " .$HTTP_GET_VARS ['erreur'];
+    if (isset ($_GET ['erreur']))
+        $erreur .= " / " .$_GET ['erreur'];
 ?>
 
 <HTML>

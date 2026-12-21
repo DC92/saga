@@ -209,7 +209,9 @@ function meme_serveur ()
 	else
 	{
 		$referer = explode ('/', $_SERVER ['HTTP_REFERER']);
-		if ($referer [2] != $_SERVER ['SERVER_NAME'])
+		$ref_hote = preg_replace ('/:\d+$/', '', isset ($referer [2]) ? $referer [2] : '');
+		$srv_hote = isset ($_SERVER ['SERVER_NAME']) ? $_SERVER ['SERVER_NAME'] : '';
+		if (strcasecmp ($ref_hote, $srv_hote) != 0)
 			exit ("Ce script n'est pas accessible de l'extérieur du serveur");
 	}
 }
@@ -382,7 +384,7 @@ Changement des valeurs de la table :
 							 function_exists ($namefnc [1]))		// !fonction/argument   : fonction (argument);
 						$namefnc [1] ($names, "RR");
 					else											// nom/i1/i2=val		: $nom [i1] [i2] = "val";
-						additem ($$names [0], $names, 1, $val);
+						additem (${$names [0]}, $names, 1, $val);
 				}
 			}
 	}
@@ -485,7 +487,7 @@ class Table
 {
 	var $nom, $table, $valide;
 
-	function Table ($nom_table, $nom_index = '', $nom_tri = '')
+	function __construct ($nom_table, $nom_index = '', $nom_tri = '')
 	{
 		global $data, $cle_tri;
 		$this->nom = $nom_table;
@@ -621,7 +623,7 @@ function Action_modif_data ($bouton)
 			foreach ($dt2 as $ind_table_del => $on)
 				$P_new_data [$table_del] [$ind_table_del] = "";
 
-	$valide = stristr ($bouton, 'Enregistrer');
+	$valide = (bool) stristr ($bouton, 'Enregistrer');
 
 	// Vérification validité des datas
 	// function Valide_table_attribut ($donnée) : retourne vrai ou faux / monte le message msg_table_attribut
@@ -668,14 +670,15 @@ function Action_modif_data ($bouton)
 
 function etat_var ($var) 
 {
-	if (count ($var) == 0) return "N"; // Pas de data du tout
-	if ($var	==   ""  ) return "E"; // Data vides (effacement ?)
+	if ($var === null || (is_array ($var) && count ($var) == 0)) return "N"; // Pas de data du tout
+	if ($var === "") return "E"; // Data vides (effacement ?)
 	if (is_array   ($var)) return "T"; // Tableau
 	if (is_string  ($var)) return "V"; // Valeur
 	if (is_int	 ($var)) return "V"; // Valeur
 	if (is_bool	($var)) return "V"; // Valeur
 	if (is_float   ($var)) return "V"; // Valeur
 	dump ($var, "Type de variable inconnu");
+	return "";
 }
 
 function ecrit_ligne_table ($preambule, $new_data, $old_data)
@@ -966,7 +969,7 @@ class URL
 {
 	var $srv, $rep, $nom, $ext, $arg;
 
-	function URL ($url)
+	function __construct ($url)
 	{
 		global $S_HTTP_HOST;
 		if (!strstr ($url, '/')) $url = "/$url"; // Sinon BUG
@@ -1048,7 +1051,7 @@ class Menu // Menu d'édition de l'objet $id de la table $nom_table
 {
 	var $table, $nom_table, $item, $id, $def;
 
-	function Menu ($nom_table, $id)
+	function __construct ($nom_table, $id)
 	{
 		$this->table = table ($this->nom_table = $nom_table);
 		$this->item  = is    ($this->table, $this->id = $id, array ());
@@ -1170,7 +1173,7 @@ function edit_champs ($nom_champs, $format, $init = "")
 	$liste = explode ("<BR>", str_replace ("<BR><BR>", "<BR>", "<BR>" .$format));
 	$formats = explode (":", $format);
 	$checked = $init == "" ? "" : "checked";
-	$init = str_replace ("<BR>", "\n", $init);
+	$init = str_replace ("<BR>", "\n", (string) $init);
 
 	if (!strcasecmp ($formats [0], 'hidden')) // Champs caché
 		return "<INPUT type=hidden name='$nom_champs' value='$init'>\n";
@@ -1239,6 +1242,8 @@ function format (&$x, &$y, $f = "", $ratio = 1.333)
 function A_l () // Demande la largeur utile de la fenetre au navigateur. Rends l'argument $A_l
 {
 	global $A_l, $S_SCRIPT_NAME;
+	if (!isset ($A_l ['x']) || !is_numeric ($A_l ['x'])) $A_l ['x'] = 1024;
+	if (!isset ($A_l ['y']) || !is_numeric ($A_l ['y'])) $A_l ['y'] = 768;
 	print ("<SCRIPT language=Javascript type=text/javascript>\n"
 		  ."var largeur = 0, hauteur = 0;\n"
 		  ."  largeur = document.body.clientWidth;\n"
@@ -1269,7 +1274,7 @@ function A_l () // Demande la largeur utile de la fenetre au navigateur. Rends l
 
 class Image extends URL 
 {
-	var $nom_reel, $attribut, $lien;
+	var $nom_reel, $attribut, $lien, $iframe;
 
 	function optim ($zone, $copier = true) // Retourne le format de l'image optimisée la plus grande possible dans cette zone
 // zone :
@@ -1357,11 +1362,27 @@ function jpg_copy ($source, $destination, $taille_x)
 	{
 		cree_rep ($destination);
 		$size = getimagesize ($source);
+		$hauteur = ($size && $size [0] > 0)
+			? (int) round ($taille_x * $size [1] / $size [0])
+			: 0;
+		if (!$size || !$size [0] || !function_exists ('imagecreatefromjpeg'))
+		{
+			// GD absent ou image illisible : repli sur le fichier d'origine
+			if (is_file ($source))
+				copy ($source, $destination);
+			return;
+		}
 		if ($taille_x > $size [0]) $taille_x = $size [0];
-		$image_src = imagecreatefromjpeg ($source); 
-		$image_dest = imagecreatetruecolor ($taille_x, $taille_x * $size[1] / $size[0]); 
+		if ($hauteur < 1) $hauteur = 1;
+		$image_src = @imagecreatefromjpeg ($source);
+		if (!$image_src)
+		{
+			copy ($source, $destination);
+			return;
+		}
+		$image_dest = imagecreatetruecolor ((int) $taille_x, $hauteur); 
 //		imageinterlace ($image_dest, 1);
-		imagecopyresampled ($image_dest, $image_src, 0,0, 0,0, $taille_x, $taille_x * $size[1] / $size[0], $size[0], $size[1]);
+		imagecopyresampled ($image_dest, $image_src, 0,0, 0,0, (int) $taille_x, $hauteur, (int) $size[0], (int) $size[1]);
 		imagejpeg ($image_dest, $destination); 
 		imagedestroy ($image_dest); 
 		imagedestroy ($image_src);
@@ -1464,7 +1485,7 @@ class Repertoire
 {
 	var $r, $f, $u;
 
-	function Repertoire ($racine) // Liste les répertoires et les fichiers sauf ceux commençant par .
+	function __construct ($racine) // Liste les répertoires et les fichiers sauf ceux commençant par .
 	{
 		$this->r =
 		$this->f =
@@ -1794,14 +1815,18 @@ function sync_site ()
 	// $gedind ['@I000@'] = array (individu);
 	// $gedfam ['@F000@'] = array (famille);
 
+	$gedind = array ();
+	$gedfam = array ();
+	$index = array ();
+	$mk = null;
 	foreach (explode ("\n", str_replace ("\r", "", $fged)) as $lged)
 	{
 		// Lecture des lignes du fichier. Creation de $gedind et $gedfam
 		$tged = explode (' ', $lged, 3);
 		if (isset ($tged [1]))
 		{
-			$index [$tged [0]] = $tged [1]; // Mémorisation des index
-			$tged2 = str_replace (" ,", "", $tged [2]); // Enlever les suites de , (pour les lieux)
+			$index [$tged [0]] = $tged [1]; // Memorisation des index
+			$tged2 = isset ($tged [2]) ? str_replace (" ,", "", $tged [2]) : ''; // Enlever les suites de , (pour les lieux)
 			$INDI = &$gedind [$index [0]];
 			$FAM  = &$gedfam [$index [0]];
 
@@ -1810,28 +1835,56 @@ function sync_site ()
 				switch ($tged [0])
 				{
 				case 0: 
-					$type = $tged [2]; 
-					$mk = &$$type;
+					$type = trim ($tged [2]);
+					if ($type !== '')
+						$mk = &$$type;
 					break;
 				case 1:
 					if ($tged [2])
+					{
+						if (!is_array ($mk)) $mk = array ();
+						if (!isset ($mk [$index [1]]) || !is_array ($mk [$index [1]]))
+							$mk [$index [1]] = isset ($mk [$index [1]]) ? array ($mk [$index [1]]) : array ();
 						$mk [$index [1]] [] = $tged2;
+					}
 					break;
 				case 2:
 					if ($tged [2])
+					{
+						if (!is_array ($mk)) $mk = array ();
+						if (!isset ($mk [$index [1]]) || !is_array ($mk [$index [1]]))
+							$mk [$index [1]] = isset ($mk [$index [1]]) ? array ($mk [$index [1]]) : array ();
 						$mk [$index [1]] [$index [2]] = $tged2;
-					if (isset ($mk [$index [1]] ['DATE']) ||
-						isset ($mk [$index [1]] ['PLAC']) ||
-						isset ($mk [$index [1]] ['ADDR']))
+					}
+					if (isset ($mk [$index [1]]) && is_array ($mk [$index [1]]) &&
+						(isset ($mk [$index [1]] ['DATE']) ||
+						 isset ($mk [$index [1]] ['PLAC']) ||
+						 isset ($mk [$index [1]] ['ADDR'])))
 						$mk [$index [1]] ['Date'] = new Date ($mk [$index [1]]);
 					break;
 				case 3:
 					if ($tged [2])
+					{
+						if (!is_array ($mk)) $mk = array ();
+						if (!isset ($mk [$index [1]]) || !is_array ($mk [$index [1]]))
+							$mk [$index [1]] = isset ($mk [$index [1]]) ? array ($mk [$index [1]]) : array ();
+						if (!isset ($mk [$index [1]] [$index [2]]) || !is_array ($mk [$index [1]] [$index [2]]))
+							$mk [$index [1]] [$index [2]] = isset ($mk [$index [1]] [$index [2]]) ? array ($mk [$index [1]] [$index [2]]) : array ();
 						$mk [$index [1]] [$index [2]] [$index [3]] = $tged2;
+					}
 					break;
 				case 4:
 					if ($tged [2])
+					{
+						if (!is_array ($mk)) $mk = array ();
+						if (!isset ($mk [$index [1]]) || !is_array ($mk [$index [1]]))
+							$mk [$index [1]] = isset ($mk [$index [1]]) ? array ($mk [$index [1]]) : array ();
+						if (!isset ($mk [$index [1]] [$index [2]]) || !is_array ($mk [$index [1]] [$index [2]]))
+							$mk [$index [1]] [$index [2]] = isset ($mk [$index [1]] [$index [2]]) ? array ($mk [$index [1]] [$index [2]]) : array ();
+						if (!isset ($mk [$index [1]] [$index [2]] [$index [3]]) || !is_array ($mk [$index [1]] [$index [2]] [$index [3]]))
+							$mk [$index [1]] [$index [2]] [$index [3]] = isset ($mk [$index [1]] [$index [2]] [$index [3]]) ? array ($mk [$index [1]] [$index [2]] [$index [3]]) : array ();
 						$mk [$index [1]] [$index [2]] [$index [3]] [$index [4]] = $tged2;
+					}
 					break;
 				default:
 					$trace_sync .= "Commande Gedcom > 2 : $lged<BR>\n";
@@ -2000,14 +2053,21 @@ function sync_site ()
 						break;
 					default:
 						$partrad = strtr ($par, $chpgedcom);
-						if ($partrad)
+						if ($partrad && is_array ($v))
 							foreach ($v as $vs)
+							{
+								if (is_array ($vs) || is_object ($vs))
+									continue;
 								if (!isset ($i [$partrad]))
 									$i [$partrad] = "$vs";
 								else
 									$i [$partrad] .= " $vs";
+							}
 						if (!isset ($chpgedcom [$par]))
-							$trace_sync .= "GEDCOM commande inconnue : " .$i ['Prenoms'] .' ' .$i ['Nom'] ." $g $par $vs<BR>\n";
+						{
+							$vs_trace = (isset ($vs) && !is_array ($vs) && !is_object ($vs)) ? $vs : '';
+							$trace_sync .= "GEDCOM commande inconnue : " .is ($i, 'Prenoms') .' ' .is ($i, 'Nom') ." $g $par $vs_trace<BR>\n";
+						}
 				}
 		}
 
@@ -2056,10 +2116,10 @@ $cle_fich = array (
 				$nb_photo++;
 
 				$an = substr ($ufile->nom, 0, 4);
-				$mois = floor (substr ($ufile->nom, 4, 2));
-				$jour = floor (substr ($ufile->nom, 6, 2));
+				$mois = (int) substr ($ufile->nom, 4, 2);
+				$jour = (int) substr ($ufile->nom, 6, 2);
 				$texte = '';
-				if ($an [0] == '1' || $an [0] == '2')
+				if (strlen ($an) && ($an [0] == '1' || $an [0] == '2'))
 				{
 					$texte = $date_photo->le_a () .'<BR>';
 					$nom_fich = explode ("_", strtr ($ufile->nom, $cle_fich), 2);
@@ -2080,6 +2140,7 @@ $data ['individu'] [$k] ['Photo'] = true;
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // RECUPERATION DES COMMENTAIRES DE SAGA 1
+	$commentaire = array ();
 	include ("../saga_/commentaire.php");
 
 	foreach ($commentaire as $c => $v)
@@ -2172,7 +2233,7 @@ class Date
 {
 	var $an, $mois, $jour, $heure, $minute, $seconde, $environ, $lieu;
 
-	function Date ($d)
+	function __construct ($d)
 	{
 		global $trace_sync, $mois_uk3_no, $mois_nb_jours;
 		$an = $mois = $jour = $heure = $minute = $seconde = $lieu = ''; $environ = true;
@@ -2182,6 +2243,7 @@ class Date
 			$this->lieu = is ($d, 'PLAC') .is ($d, 'ADDR');
 			$d = is ($d, 'DATE');
 		}
+		$d = (string) $d;
 
 		if (substr ($d , -1) == '-') // ENVIRON : 123456-
 		{
@@ -2189,13 +2251,13 @@ class Date
 			$d = substr($d, 0, -1);
 		}
 		$ds = explode (' ', $d, 2); // ENVIRON GEDCOM : ABT date
-		if ($ds [0] == 'ABT') // Environ
+		if ($ds [0] == 'ABT' && isset ($ds [1])) // Environ
 		{
 			$this->environ = 'Environ';
 			$d = $ds [1];
 		}
 		else
-		if ($ds [0] == 'BEF') // Avant
+		if ($ds [0] == 'BEF' && isset ($ds [1])) // Avant
 		{
 			$this->environ = 'Avant';
 			$d = $ds [1];
@@ -2206,30 +2268,31 @@ class Date
 		{
 			$this->an = floor ($d / 365);
 			$d -= $this->an * 365;
+			$m = 1;
 			foreach ($mois_nb_jours as $m => $nbjm)
 				if ($d > $nbjm)
 					$this->mois = $m;
-			$this->jour = $d - $mois_nb_jours [$m];
+			$this->jour = $d - (isset ($mois_nb_jours [$m]) ? $mois_nb_jours [$m] : 0);
 		}
 		else
 			switch (count ($ds))
 			{
 				case 1: // Format aaaammjjhhmmss
-					if (substr ($d,  0, 4)) $this->an      = floor (substr ($d,  0, 4));
-					if (substr ($d,  4, 2)) $this->mois    = floor (substr ($d,  4, 2));
-					if (substr ($d,  6, 2)) $this->jour    = floor (substr ($d,  6, 2));
-					if (substr ($d,  8, 2)) $this->heure   = floor (substr ($d,  8, 2));
-					if (substr ($d, 10, 2)) $this->minute  = floor (substr ($d, 10, 2));
-					if (substr ($d, 12, 2)) $this->seconde = floor (substr ($d, 12, 2));
+					if (substr ($d,  0, 4)) $this->an      = (int) substr ($d,  0, 4);
+					if (substr ($d,  4, 2)) $this->mois    = (int) substr ($d,  4, 2);
+					if (substr ($d,  6, 2)) $this->jour    = (int) substr ($d,  6, 2);
+					if (substr ($d,  8, 2)) $this->heure   = (int) substr ($d,  8, 2);
+					if (substr ($d, 10, 2)) $this->minute  = (int) substr ($d, 10, 2);
+					if (substr ($d, 12, 2)) $this->seconde = (int) substr ($d, 12, 2);
 					break;
 				case 2: // Format JUN 1888
-					$this->mois = $mois_uk3_no [$ds [0]];
-					$this->an   = floor ($ds [1]);
+					$this->mois = isset ($mois_uk3_no [$ds [0]]) ? $mois_uk3_no [$ds [0]] : 0;
+					$this->an   = (int) $ds [1];
 					break;
 				case 3: // Format 01 JUN 1888
-					$this->jour = floor ($ds [0]);
-					$this->mois = $mois_uk3_no [$ds [1]];
-					$this->an   = floor ($ds [2]);
+					$this->jour = (int) $ds [0];
+					$this->mois = isset ($mois_uk3_no [$ds [1]]) ? $mois_uk3_no [$ds [1]] : 0;
+					$this->an   = (int) $ds [2];
 					break;
 				default:
 					$trace_sync .= "GEDCOM $d => plus de 4 champs<BR>\n";
@@ -2269,7 +2332,7 @@ class Date
 				}
 			if ($this->jour == 1)
 				$r .= '&acute;';
-			$r .= ' ' .strtr ($this->mois, $mois_no_francais) .' '
+			$r .= ' ' .strtr ((string) $this->mois, $mois_no_francais) .' '
 			   .  substr ("0000$this->an", -4);
 		}
 		if ($ref)

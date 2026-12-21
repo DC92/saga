@@ -3,6 +3,7 @@
 	// _CLE ou CLE_ indiquent si le mot clé doit corespondre au début ou à la fin dans la liste
 
 	require_once ("../bin_/fonctions.php");
+	$alafin = array ();
 	html_head_body ();
 	A_l ();
 	boutons_cadre ();
@@ -21,7 +22,9 @@
 
 	$clefs = array_keys ($paragraphe);
 
-	if (!isset ($A_id)) $A_id = $clefs [0]; // la photo 1 à un index 0
+	if (!count ($clefs))
+		exit ("Aucune photo pour cette cle");
+	if (!isset ($A_id) || !in_array ($A_id, $clefs)) $A_id = $clefs [0];
 	$cle_id = array_search ($A_id, $clefs);
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -34,8 +37,8 @@ $l_border = 4;
 $l_texte = .9;
 $l_titre = 20;
 
-	$zimx = ($A_l ['x'] - $l_vignette - 2 * $l_marge) * $l_texte;
-	$zimy = ($A_l ['y'] - $l_titre    - 2 * $l_marge) * $l_texte;
+	$zimx = ((int) $A_l ['x'] - $l_vignette - 2 * $l_marge) * $l_texte;
+	$zimy = ((int) $A_l ['y'] - $l_titre    - 2 * $l_marge) * $l_texte;
 
 	print ("<TABLE style=float:left cellSpacing=0 cellPadding=0><TR>"
 			  ."<TD align=center valign=top width=" .($l_vignette + $l_fleche) .">");
@@ -107,7 +110,8 @@ function vignette ($cle) // Cle = Index (commence à 0)
 	$image->lien = "href=../bin/download.php?from=" .$image->rne() ."/&to=$A_id.jpg" .' title="Télécharger l\'image en dimension d\'origine"';
 	format ($ix, $iy, $image->optim ("$zimx:$zimy"));
 
-	print ("<TD cellSpacing=0 cellPadding=0 valign=top width=" .($A_l ['x'] / 2 + $ix / 2 - $l_vignette + $l_marge) ." align=right>"
+	$ix = (int) $ix; $iy = (int) $iy;
+	print ("<TD cellSpacing=0 cellPadding=0 valign=top width=" .((int) $A_l ['x'] / 2 + $ix / 2 - $l_vignette + $l_marge) ." align=right>"
 			  ."<TABLE cellSpacing=$l_marge cellPadding=0><TR><TD>"
 				  ."<TABLE cellSpacing=0 cellPadding=0 border=$l_border bordercolor=#CC9900 bordercolorlight=#CC9900 bordercolordark=#663300><TR><TD>"
 					  .$image->affiche ("$zimx:$zimy")

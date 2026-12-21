@@ -118,7 +118,7 @@ function mail_valide ($P_mail)
 
 function Action_ident_envoyer ($bouton)
 {
-	global $P_mail, $AP_form, $msg_mail, $AP_msg_msg, $SERVER_NAME;
+	global $P_mail, $AP_form, $msg_mail, $AP_msg_msg, $S_SERVER_NAME;
 	$mail_aro = explode ("@", $P_mail);
 	if (!mail_valide ($P_mail))
 		$msg_mail = "Format d'adresse mail incorrecte : $P_mail";
@@ -130,7 +130,7 @@ function Action_ident_envoyer ($bouton)
 			if (isset ($user ['Mail']) && $user ['Mail'] == $P_mail)
 			{
 				if (!isset ($texte))
-					$texte = "Ce message est envoyé par un robot du site $SERVER_NAME suite à la demande d'un utilisateur\n"
+					$texte = "Ce message est envoyé par un robot du site $S_SERVER_NAME suite à la demande d'un utilisateur\n"
 							."s'il ne vous concerne pas, détruisez le ou signalez le moi en répondant à ce mail.";
 				$texte .= "\n\nCompte $compte :"; $compte++;
 				if (isset ($user ['Ident']))	$texte .= "\nIdentificateur : " .$user ['Ident'];
@@ -141,7 +141,7 @@ function Action_ident_envoyer ($bouton)
 			$msg_mail = "L'adresse mail $P_mail n'est pas dans la base des utilisateurs identifiés";
 		else
 		{
-			$flag = mail ($P_mail, "Votre identification sur $SERVER_NAME", $texte, "From:webmestre@cavailhez.fr");
+			$flag = mail ($P_mail, "Votre identification sur $S_SERVER_NAME", $texte, "From:webmestre@cavailhez.fr");
 			if ($flag)
 			{
 				$AP_form = "ident";
@@ -223,11 +223,11 @@ function Action_ident_modif ($bouton)
 		   $P_mdp, $P_mail, $P_nom, $P_adresse, $AP_form, $site;
 	$users = table ("user", "Ident");
 	if (!isset ($users [$P_ident] ['IdentOrigine']))
-		$msg_cree_mail = "Identifiant inconnu";
-	else
 	{
-		$id = $users [$P_ident] ['IdentOrigine'];
+		$msg_cree_mail = "Identifiant inconnu";
+		return;
 	}
+	$id = $users [$P_ident] ['IdentOrigine'];
 
 	if ($P_mdp == "")
 		$msg_cree_mdp = "Vous devez entrer un mot de passe";

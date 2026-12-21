@@ -1,6 +1,7 @@
 <?PHP // Syntaxe : cree_remarque.php?site=site&id=123456789&cle=cle&retour=http:...
 
 	$A_id = date ("YmdHis"); // Valeur de l'identifiant si création
+	$A_cle = "";
 	$_POST ['meme serveur'] = true;
 	$niveau_autorise = 1;
 	require_once ("../bin_/fonctions.php");

@@ -87,11 +87,19 @@ $point = array (
 				$string = is ($p, 'nom');
 				$nf = "tmp/google_" .purge_accents (strtolower (strtr ($string, ' &"(-)=', '_______'))) .".gif";
 				$font_size = 3;
-				$xpos = 2; // Zone avant et aprés le texte
-				$font_width  = imagefontwidth  ($font_size);
-				$img_height = imagefontheight ($font_size);
+				$xpos = 2; // Zone avant et apres le texte
+				if (function_exists ('imagefontwidth') && function_exists ('imagefontheight'))
+				{
+					$font_width  = imagefontwidth  ($font_size);
+					$img_height = imagefontheight ($font_size);
+				}
+				else
+				{
+					$font_width = 8;
+					$img_height = 16;
+				}
 				$img_width  = $font_width * strlen($string) + $xpos * 2;
-				if (!is_file ($nf))
+				if (!is_file ($nf) && function_exists ('imagecreate'))
 				{
 					if (!is_dir ("tmp/")) mkdir ("tmp/");
 

@@ -8,7 +8,7 @@
 
 <body bgcolor=#d0c0b0>
 Contenu du répertoire du serveur :<BR>
-<?
+<?php
 	$url = 'http://' .$_SERVER ['HTTP_HOST'] .$_SERVER ['REQUEST_URI'];
 	$url_rep = substr ($url, 0, strrpos ($url, '/') + 1);
 
