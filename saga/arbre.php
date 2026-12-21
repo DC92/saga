@@ -134,7 +134,7 @@ function fiche // Affiche un individu et sa parenté
 			}
 			else
 			{
-				$a = "<A title=\"Voir l'arbre g?n?alogique de $prenoms_nom\" href=" 
+				$a = "<A title=\"Voir l'arbre généalogique de $prenoms_nom\" href=" 
 						 .$self->appel ("&cle=$i") .">";
 				
 				$im = "../saga_trombi/$i.jpg";
