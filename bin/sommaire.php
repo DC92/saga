@@ -77,7 +77,10 @@ function entete (
 	$titre = isset ($item ['Titre']) ? $item ['Titre'] : "DEFAUT";
 	$cmmnt = isset ($item ['Commentaire']) ? " title='" .$item ['Commentaire'] ."'" : "";
 	if (isset ($item ['Lien']))
-		$titre = "<A class=sommaire target=" .is ($cible, is ($item, 'Fenetre'), '_self') ." href=" .$item ['Lien'] ."$cmmnt>$titre</A>";
+	{
+		$lien = str_replace ('#cadre', '', $item ['Lien']);
+		$titre = "<A class=sommaire target=" .is ($cible, is ($item, 'Fenetre'), '_self') ." href=" .$lien ."$cmmnt>$titre</A>";
+	}
 
 	print ("\nvar $of$ordre = "
 		  ."\"<TABLE cellspacing=0 class=sommaire>"

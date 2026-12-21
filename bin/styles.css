@@ -60,36 +60,44 @@ A.menu_lien:hover		{ color:#000000; }
 
 #banniere
 {
-	position: fixed;
-	top: 0;
-	left: 0;
-	right: 0;
+	flex: 0 0 100%;
 	height: 60px;
 	overflow: hidden;
-	z-index: 10;
 	background-color: #004000;
+	cursor: pointer;
 }
 
 #sommaire
 {
-	position: fixed;
-	top: 60px;
-	left: 0;
-	bottom: 0;
+	flex: 0 0 180px;
 	width: 180px;
 	overflow: auto;
-	z-index: 9;
 	background-color: #663300;
 }
 
 BODY.avec_layout
 {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
 	margin: 0;
 	padding: 0;
 }
 
+#sommaire,
 #contenu
 {
-	margin-left: 180px;
-	padding-top: 60px;
+	min-height: calc(100vh - 60px);
+}
+
+#contenu
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+#sommaire > :nth-child(1 of :not(script)),
+#contenu > :nth-child(1 of :not(script))
+{
+	margin-top: 0;
 }

@@ -893,17 +893,19 @@ function html_head_body ($couleur_fond = "#c0c0c0", $avec_layout = true)
 		print ("\t<LINK href=../$site/styles.css rel=stylesheet>\n");
 	if ($a_layout)
 		print ("\t<STYLE type=\"text/css\">\n"
-			  ."#banniere { height: {$hauteur_banniere}px; }\n"
-			  ."#sommaire { top: {$hauteur_banniere}px; width: {$largeur_sommaire}px; }\n"
-			  ."BODY.avec_layout { margin: 0; padding: 0; }\n"
-			  ."#contenu { margin-left: {$largeur_sommaire}px; padding-top: {$hauteur_banniere}px; }\n"
+			  ."#banniere { flex: 0 0 100%; height: {$hauteur_banniere}px; }\n"
+			  ."#sommaire { flex: 0 0 {$largeur_sommaire}px; width: {$largeur_sommaire}px; }\n"
+			  ."BODY.avec_layout { display: flex; flex-wrap: wrap; align-content: flex-start; margin: 0; padding: 0; }\n"
+			  ."#sommaire, #contenu { min-height: calc(100vh - {$hauteur_banniere}px); }\n"
+			  ."#contenu { flex: 1 1 0; min-width: 0; }\n"
+			  ."#sommaire > :nth-child(1 of :not(script)), #contenu > :nth-child(1 of :not(script)) { margin-top: 0; }\n"
 			  ."A[name=cadre] { scroll-margin-top: " .($hauteur_banniere + 10) ."px; }\n"
 			  ."\t</STYLE>\n");
 	print ("</HEAD>\n"
 		  ."<BODY bgcolor=$couleur_fond topmargin=0 leftmargin=0 class='$nfscript" .($a_layout ? " avec_layout" : "") ."'>\n");
 	if ($a_layout)
 	{
-		print ("<DIV id=banniere>\n");
+		print ("<DIV id=banniere onclick=\"if (!event.target.closest('a,input,select,button,textarea')) window.location.href='../';\">\n");
 		$GLOBALS ['layout_partiel'] = true;
 		include (__DIR__ ."/" .fichier ("banniere.php"));
 		print ("</DIV>\n<DIV id=sommaire>\n");
@@ -991,7 +993,7 @@ function premiere_page () // Premier lien cité dans le sommaire
 	$sommaire = table ("sommaire", "Ordre");
 	foreach ($sommaire as $item)
 		if (isset ($item ['Lien']))
-			return $item ['Lien'];
+			return str_replace ('#cadre', '', $item ['Lien']);
 	return "../bin/blank.php";
 }
 
@@ -1305,7 +1307,7 @@ function A_l () // Demande la largeur utile de la fenetre au navigateur. Rends l
 	if (isset ($A_l))
 		print ("if (" .is ($A_l, 'x') ." != largeur ||" // Pour redimentionnement si changement de taille
 					  .is ($A_l, 'y') ." != hauteur)");
-	print ("	window.location.replace ('$S_SCRIPT_NAME$urlargs&l/x=' + largeur + '&l/y=' + hauteur + '#cadre')");
+	print ("	window.location.replace ('$S_SCRIPT_NAME$urlargs&l/x=' + largeur + '&l/y=' + hauteur)");
 	print ("</SCRIPT>");
 }
 
@@ -1748,14 +1750,14 @@ function doc_cle	// Ligne de commentaires associés à une clé d'un article
 		if ($ref)
 			$r .= "<A title=\"Voir $tit $prenoms_nom\""
 				 ." href=$ref&cle=$cle"
-				 ."#cadre>". $prenoms_nom ."</A>";
+				 .">". $prenoms_nom ."</A>";
 		else
 		if (isset ($nom_doc_saga [$self->nom]))
 		{
 			$prenoms = explode (' ', is ($ind, 'Prenoms'), 2);
 			$r .= "<A title=\"Voir " .is ($nom_doc_saga, $self->nom) ." de $prenoms_nom\""
 				 ." href=" .$self->appel ("&cle=$cle")
-				 ."#cadre>". $prenoms [0] ."</A>";
+				 .">". $prenoms [0] ."</A>";
 
 			if ($date >= 0) // Si < 0 : commentaire simplifié
 				$r .= ' ' .is ($prenoms, 1);
@@ -1789,7 +1791,7 @@ function doc_cle	// Ligne de commentaires associés à une clé d'un article
 		{
 			$ref = $k == 'arbre' ? "../saga/arbre" : "../bin/$k";
 			$r .= ' ' .a_full_cadre (
-				 $self->appel ("&cle=$cle", $ref) ."#cadre", 
+				 $self->appel ("&cle=$cle", $ref), 
 				 "<IMG border=0 src=$ref.gif>", 
 				 "Voir " .is ($nom_doc_saga, $k) ." de $prenoms_nom",
 				 $k == 'diapo');
