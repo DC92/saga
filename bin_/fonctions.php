@@ -1026,7 +1026,7 @@ class URL
 	function existe () {return is_file ($this->rne());}
 	function appel  ($arg = '', $ref = '') // &toto=1&titi=2 ../bin/page
 	{
-		$t = $this; // Sinon, arg écrase ceux de this
+		$t = clone $this; // Sinon, arg écrase ceux de this
 		if ($arg)
 		{
 			foreach (explode ('&', $arg) as $sarg)

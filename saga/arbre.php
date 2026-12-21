@@ -134,17 +134,8 @@ function fiche // Affiche un individu et sa parenté
 			}
 			else
 			{
-				if ($col)
-//				{
-//					$ref = $self;
-//					$ref->nom = ;
-					$a = "<A title=\"Voir l'album photo de $prenoms_nom\" href=" 
-						 .$self->appel ("&cle=$i", '../bin/page') .">";
-//				}
-				else
-					$a = "<A title=\"Voir l'arbre généalogique de $prenoms_nom\" href=" 
+				$a = "<A title=\"Voir l'arbre g?n?alogique de $prenoms_nom\" href=" 
 						 .$self->appel ("&cle=$i") .">";
-//				'</A>' = '</A>';
 				
 				$im = "../saga_trombi/$i.jpg";
 				if (!is_file ($im))

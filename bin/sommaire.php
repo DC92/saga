@@ -9,6 +9,17 @@ if (!isset ($GLOBALS ['layout_partiel']) || !$GLOBALS ['layout_partiel'])
 }
 global $A_ouvre, $site, $niveau, $cible;
 $rsommaire = $sommaire = table ("sommaire");
+// Masquer les sous-menus "Liens" (cle y) et "Nos residences" (cle 2)
+$masquer = array ('y', '2');
+foreach (array_keys ($sommaire) as $k)
+{
+	$ks = (string) $k;
+	if (in_array ($ks [0], $masquer, true))
+	{
+		unset ($sommaire [$k]);
+		unset ($rsommaire [$k]);
+	}
+}
 ksort  ($sommaire,  SORT_STRING);
 krsort ($rsommaire, SORT_STRING);
 if (!isset ($A_ouvre) || $A_ouvre === "")
