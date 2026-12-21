@@ -1,4 +1,5 @@
 <?PHP // Syntaxe : google.php?site=site&fond=normal|satellite|hybrid|physical&type=nom|ligne
+	header ("Content-Type: text/html; charset=windows-1252");
 
 	$A_fond = 'satellite';
 	$A_type = 'nom';
@@ -13,7 +14,7 @@
   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <HTML xmlns="http://www.w3.org/1999/xhtml">
   <HEAD>
-    <META http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <META http-equiv="content-type" content="text/html; charset=windows-1252"/>
 
 <?PHP
 	$cle_google = array (

@@ -93,7 +93,7 @@
     <P align="center"><FONT size="7" color="#0000FF">OUPS</FONT></P>
 	<P align=center><FONT size=5>ERREUR HTTP <?PHP print ($erreur);?></FONT></P>
 	<P align=center><FONT size=5>Veuillez utiliser le lien :</FONT></P>
-	<P align=center><A href=<?PHP print ($site);?> target=_top><FONT size=6><?PHP print ($site);?></FONT></A></P>
+	<P align=center><A href=<?PHP print ($site);?>><FONT size=6><?PHP print ($site);?></FONT></A></P>
 </BODY>
 </HTML>
  

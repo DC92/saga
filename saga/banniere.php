@@ -1,9 +1,14 @@
 <?PHP // Syntaxe : banniere.php?site=site
 
+if (!isset ($GLOBALS ['layout_partiel']) || !$GLOBALS ['layout_partiel'])
+{
 	$_POST ['meme serveur'] = true;
 	require_once ("../bin_/fonctions.php");
 	html_head_body ();
-	boutons_banniere ();
+}
+global $individu, $nb_photo;
+
+boutons_banniere ();
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -40,7 +45,11 @@
 		</MARQUEE>
 </FONT>
 
-
+<?PHP
+if (!isset ($GLOBALS ['layout_partiel']) || !$GLOBALS ['layout_partiel'])
+{
+?>
 </BODY>
 </HTML>
-
+<?PHP
+}

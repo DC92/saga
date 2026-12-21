@@ -51,9 +51,6 @@ function Action_identifier ($bouton)
 	else
 	{
 		ecrit_cookie ("user_$site", $P_ident);
-		print ("<SCRIPT language=Javascript type=text/javascript>"
-			  ."parent.frames['banniere'].location.replace('" .fichier ("banniere.php") ."?site=$site');"
-			  ."</SCRIPT>");
 		print ("<SCRIPT language=Javascript type=text/javascript>" // En plusieurs fois pour éviter de se faire jeter sur une ereur de la première ligne
 			  ."window.location.replace('" .str_replace ("&action/desident", "", $AP_retour) ."');" // Enlever &action/desident sinon, ça boucle si la demande d'identification fait suite à une désidentification
 			  ."</SCRIPT>");
@@ -211,9 +208,6 @@ function Action_ident_creer ($bouton)
 		ecrit_data ($new_data);
 		ecrit_cookie ("user_$site", $P_ident);
 		$AP_form = "okcree";
-		print ("<SCRIPT language=Javascript type=text/javascript>"
-			  ."parent.frames['banniere'].location.replace('" .fichier ("banniere.php") ."?site=$site');"
-			  ."</SCRIPT>");
 	}
 }
 
@@ -330,5 +324,6 @@ function Action_ident_modif ($bouton)
 			  ."</FORM>");
 	}
 ?>
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

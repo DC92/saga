@@ -78,3 +78,7 @@ P.sommaire:visited	{ color:#a0f0ff; }
 //P.sommaire:hover	{ color:#0000ff; text-decoration:none ;  }
 //P.sommaire:hover	{ background-color:#ffffff; color:#0000ff; text-decoration:none ;  }
 */
+/* ============================================================================= */
+/* LAYOUT PAGE UNIQUE (SANS FRAMESET) */
+#banniere        { background-image:url('../saga/banniere.jpg'); color:#000000; }
+#sommaire        { background-image:url('../saga/sommaire.jpg'); color:#fff880; }

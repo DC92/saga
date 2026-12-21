@@ -23,7 +23,7 @@
 	$clefs = array_keys ($paragraphe);
 
 	if (!count ($clefs))
-		exit ("Aucune photo pour cette cle");
+		exit_html ("Aucune photo pour cette cle");
 	if (!isset ($A_id) || !in_array ($A_id, $clefs)) $A_id = $clefs [0];
 	$cle_id = array_search ($A_id, $clefs);
 
@@ -165,5 +165,6 @@ peut exiger un retrait immédiat, pour elle et ses enfants mineurs.
 Contactez moi à <A class=arbre href="mailto:Webmestre@Cavailhez.Fr">Webmestre@Cavailhez.Fr</A>
 </FONT>
 
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

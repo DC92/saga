@@ -71,5 +71,6 @@ peut exiger un retrait immédiat, pour elle et ses enfants mineurs.
 Contactez moi à <A class=menu_lien href="mailto:Webmestre@Cavailhez.Fr">Webmestre@Cavailhez.Fr</A>
 </FONT>
 
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

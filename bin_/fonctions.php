@@ -202,17 +202,24 @@ $max_pixel_upload = 1600;
 	if (isset ($_POST) && count ($_POST) > 0)
 		meme_serveur ();
 
+function exit_html ($message)
+{
+	if (!headers_sent ())
+		header ("Content-Type: text/html; charset=windows-1252");
+	exit ($message);
+}
+
 function meme_serveur ()
 {
 	if (!isset ($_SERVER ['HTTP_REFERER']))
-		exit ("Ce script n'est pas accessible de l'extérieur du serveur");
+		exit_html ("Ce script n'est pas accessible de l'extérieur du serveur");
 	else
 	{
 		$referer = explode ('/', $_SERVER ['HTTP_REFERER']);
 		$ref_hote = preg_replace ('/:\d+$/', '', isset ($referer [2]) ? $referer [2] : '');
 		$srv_hote = isset ($_SERVER ['SERVER_NAME']) ? $_SERVER ['SERVER_NAME'] : '';
 		if (strcasecmp ($ref_hote, $srv_hote) != 0)
-			exit ("Ce script n'est pas accessible de l'extérieur du serveur");
+			exit_html ("Ce script n'est pas accessible de l'extérieur du serveur");
 	}
 }
 
@@ -240,6 +247,7 @@ function meme_serveur ()
 			unlink ($fich_cook->rne());
 		else
 		{
+			$pseudo_cookie = array ();
 			include ($fich_cook->rne());
 			if (isset ($pseudo_cookie [$clepsc]))
 				$_COOKIE = $pseudo_cookie [$clepsc];
@@ -283,22 +291,22 @@ function efface_cookie ($nom)
 			if ($f ['error'] == 4)
 				; // Champs vide n'est pas une erreur
 			else if ($f ['error'] != 0)
-				exit ("Erreur remontée fichier : " .is ($err_load, $f ['error'], "Erreur " .$f ['error']) ." : " .$f ['tmp_name'] ."<BR>");
+				exit_html ("Erreur remontée fichier : " .is ($err_load, $f ['error'], "Erreur " .$f ['error']) ." : " .$f ['tmp_name'] ."<BR>");
 			else if (!isset ($_POST ['site']))
-				exit ("paramètre site vide");
+				exit_html ("paramètre site vide");
 			else
 			{
 				$sz = getimagesize ($f ['tmp_name']);
 				if (max (is ($sz, 0), is ($sz, 1)) > $max_pixel_upload)
-					exit ("Erreur remontée fichier : largeur & hauteur maximum $max_pixel_upload pixels.");
+					exit_html ("Erreur remontée fichier : largeur & hauteur maximum $max_pixel_upload pixels.");
 
 				$nom_ext = str_dernier ($f ['name'], ".");
 				$f_dest = "../" .$_POST ['site']."_fich/" .date ("YmdHis") ."." .strtolower ($nom_ext [1]);
 				cree_rep ($f_dest);
 				if (!is_uploaded_file ($f ['tmp_name']))
-					exit ("Essai de copie de ficher " .$f ['tmp_name'] ." n'étant pas passé par _FILE");
+					exit_html ("Essai de copie de ficher " .$f ['tmp_name'] ." n'étant pas passé par _FILE");
 				else if (!move_uploaded_file ($f ['tmp_name'], $f_dest))
-					exit ("Erreur de move du ficher " .$f ['tmp_name'] ." remonté en " .$f_dest);
+					exit_html ("Erreur de move du ficher " .$f ['tmp_name'] ." remonté en " .$f_dest);
 				else
 					$_POST [$c] = $f_dest;
 			}
@@ -847,7 +855,7 @@ function nom_niveau ($n)
 // FONCTIONS GENERALES SITE
 
 // Développe les balises HTML HEAD BODY
-function html_head_body ($couleur_fond = "#c0c0c0")
+function html_head_body ($couleur_fond = "#c0c0c0", $avec_layout = true)
 {
 	if (!headers_sent ())
 		header ("Content-Type: text/html; charset=windows-1252");
@@ -857,31 +865,63 @@ function html_head_body ($couleur_fond = "#c0c0c0")
 	$pscript = explode (".", $snscript);
 	$nfscript = $pscript [0];
 
+	$a_layout = $avec_layout && $nfscript != 'banniere' && $nfscript != 'sommaire';
+	$hauteur_banniere = 60;
+	$largeur_sommaire = 180;
+	if ($a_layout)
+	{
+		$f = table ("format");
+		$hauteur_banniere = (int) is2 ($f, 'Hauteur bannière', 'Valeur', 60);
+		$largeur_sommaire = (int) is2 ($f, 'Largeur sommaire', 'Valeur', 180);
+		if ($hauteur_banniere < 1) $hauteur_banniere = 60;
+		if ($largeur_sommaire < 1) $largeur_sommaire = 180;
+	}
+	$GLOBALS ['layout_hauteur_banniere'] = $hauteur_banniere;
+	$GLOBALS ['layout_largeur_sommaire'] = $largeur_sommaire;
+
 	print ("<HTML>\n"
 		  ."<HEAD>\n"
-		  ."	<TITLE>$site $nfscript</TITLE>\n"
-		  ."	<META http-equiv=Content-Type content='text/html; charset=windows-1252'>\n"
-		  ."	<META http-equiv=Content-Language content=fr>\n"
-		  ."	<META Indentifier-URLcontent=http:$S_SERVER_NAME/> \n"
-		  ."	<META name=Copyright content='Dominique Cavailhez 2007'>\n"
-		  ."	<META name=robots content='noindex, nofollow'>\n");
+		  ."\t<TITLE>$site $nfscript</TITLE>\n"
+		  ."\t<META http-equiv=Content-Type content='text/html; charset=windows-1252'>\n"
+		  ."\t<META http-equiv=Content-Language content=fr>\n"
+		  ."\t<META Indentifier-URLcontent=http:$S_SERVER_NAME/> \n"
+		  ."\t<META name=Copyright content='Dominique Cavailhez 2007'>\n"
+		  ."\t<META name=robots content='noindex, nofollow'>\n");
 	if (is_file ("../bin/styles.css"))
-		print ("	<LINK href=../bin/styles.css rel=stylesheet>\n");
+		print ("\t<LINK href=../bin/styles.css rel=stylesheet>\n");
 	if (is_file ("../$site/styles.css"))
-		print ("	<LINK href=../$site/styles.css rel=stylesheet>\n");
+		print ("\t<LINK href=../$site/styles.css rel=stylesheet>\n");
+	if ($a_layout)
+		print ("\t<STYLE type=\"text/css\">\n"
+			  ."#banniere { height: {$hauteur_banniere}px; }\n"
+			  ."#sommaire { top: {$hauteur_banniere}px; width: {$largeur_sommaire}px; }\n"
+			  ."BODY.avec_layout { margin: 0; padding: 0; }\n"
+			  ."#contenu { margin-left: {$largeur_sommaire}px; padding-top: {$hauteur_banniere}px; }\n"
+			  ."A[name=cadre] { scroll-margin-top: " .($hauteur_banniere + 10) ."px; }\n"
+			  ."\t</STYLE>\n");
 	print ("</HEAD>\n"
-		  ."<BODY bgcolor=$couleur_fond topmargin=0 leftmargin=0 class=$nfscript>\n");
-/*		  ."<SCRIPT>\n"
-		  ."var largeur = 0, hauteur = 0;\n"
-		  ."  largeur = document.body.clientWidth;\n"
-		  ."  hauteur = document.body.clientHeight;\n"
-		  ."if (largeur == undefined) {\n"
-		  ."  largeur = window.innerWidth;\n"
-		  ."  hauteur = window.innerHeight;}\n"
-		  ."if (largeur == undefined) {\n"
-		  ."  largeur = document.documentElement.clientWidth;\n"
-		  ."  hauteur = document.documentElement.clientHeight;}\n"
-		  ."</SCRIPT>\n");*/
+		  ."<BODY bgcolor=$couleur_fond topmargin=0 leftmargin=0 class='$nfscript" .($a_layout ? " avec_layout" : "") ."'>\n");
+	if ($a_layout)
+	{
+		print ("<DIV id=banniere>\n");
+		$GLOBALS ['layout_partiel'] = true;
+		include (__DIR__ ."/" .fichier ("banniere.php"));
+		print ("</DIV>\n<DIV id=sommaire>\n");
+		include (__DIR__ ."/" .fichier ("sommaire.php"));
+		print ("</DIV>\n");
+		unset ($GLOBALS ['layout_partiel']);
+		print ("<DIV id=contenu>\n");
+		$GLOBALS ['layout_contenu_ouvert'] = true;
+	}
+}
+
+function html_fin_layout ()
+{
+	if (!empty ($GLOBALS ['layout_contenu_ouvert']))
+	{
+		print ("</DIV>\n");
+		unset ($GLOBALS ['layout_contenu_ouvert']);
+	}
 }
 
 function boutons_banniere ()
@@ -890,60 +930,48 @@ function boutons_banniere ()
 	$nom_nom_user = "K_user_$site";
 	global $self, $nom_user, $niveau, $reafficher_principale, $$nom_nom_user;
 
+	$lien_banniere = fichier ("banniere.php");
 	if (isset ($$nom_nom_user))
 	{
 		$nom_user = ucfirst ($$nom_nom_user);
 
 		print ("<A class=banniere_desident"
-			 ." href=" .$self->appel () ."&action/desident"
+			 ." href=$lien_banniere?site=$site&action/desident"
 			 ." title='Cliquez ici pour ne plus être identifié'>"
 			 ." Déconnexion </A>");
 
 		print("<A class=banniere_ident"
 			 ." href=../bin/ident.php?site=$site&form=edit"
-			 ." target=principale"
 			 ." title='Cliquez ici pour éditer les paramètres du compte $nom_user'>"
 			 ." Identifié : $nom_user </A>");
 
 		if ($niveau >= 9)
 			print("<A class=banniere_ident"
-				 ." href=" .$self->appel () ."&action/sync"
+				 ." href=$lien_banniere?site=$site&action/sync"
 				 ." title=\"Régénère les fichiers d'import\">"
 				 ." Sync </A>"
 				 ."<A class=banniere_ident"
 				 ." href=../bin/edit_table.php?site=$site"
-				 ." target=_top"
 				 ." title='Réservé aux administrateurs'>"
 				 ." Admin </A>");
 	}
 	else
 		print("<A class=banniere_ident"
 			 ." href=../bin/ident.php?site=$site&form=ident&retour=" .urlencode(premiere_page ())
-			 ." target=principale"
 			 ." title='Cliquez ici pour vous identifier'>"
 			 ." Identification </A>");
 
 	if (isset ($reafficher_principale))
 		print ("<SCRIPT language=Javascript type=text/javascript>"
-			  ."parent.frames['principale'].location.replace('" .premiere_page () ."');"
+			  ."window.location.replace('" .premiere_page () ."');"
 			  ."</SCRIPT>");
 }
 
 function boutons_cadre ()
 {
-	global $site, $self;
-
-	$acadre = "<A style=position:absolute;right:0;  href=../$site/?principale=" .urlencode($self->appel()) ." target=cadre title='Afficher dans le cadre'><IMG border=0 src=../bin/frame.gif></A>";
-	$afull  = "<A style=position:absolute;right:18; href=" .$self->appel() ." target=cadre title='Afficher dans toute la fenêtre'><IMG border=0 src=../bin/full.gif></A>";
-	print (
-		 "<SCRIPT>\n"
-		."if (window.name=='cadre')\n"
-		."document.write(\"$acadre\");\n"
-		."else\n"
-		."document.write(\"$afull\");\n"
-		."</SCRIPT>\n");
+	// Plus de changement de cadre : le site est affiché dans une page unique.
 }
-	
+
 function fichier ($nom) // Retrouve un fichier dans les répertoires du site
 {
 	global $site;
@@ -1042,7 +1070,7 @@ function Action_sync ()
 
 	if ($niveau >= 9)
 		print ("<SCRIPT language=Javascript type=text/javascript>"
-			  ."parent.frames['principale'].location.reload('../_log/trace_sync.php');"
+			  ."window.location.replace('../_log/trace_sync.php');"
 			  ."</SCRIPT>");
 }
 
@@ -1248,14 +1276,21 @@ function A_l () // Demande la largeur utile de la fenetre au navigateur. Rends l
 	if (!isset ($A_l ['y']) || !is_numeric ($A_l ['y'])) $A_l ['y'] = 768;
 	print ("<SCRIPT language=Javascript type=text/javascript>\n"
 		  ."var largeur = 0, hauteur = 0;\n"
+		  ."if (document.documentElement && document.documentElement.clientWidth) {\n"
+		  ."  largeur = document.documentElement.clientWidth;\n"
+		  ."  hauteur = document.documentElement.clientHeight;\n"
+		  ."} else if (window.innerWidth) {\n"
+		  ."  largeur = window.innerWidth;\n"
+		  ."  hauteur = window.innerHeight;\n"
+		  ."} else {\n"
 		  ."  largeur = document.body.clientWidth;\n"
 		  ."  hauteur = document.body.clientHeight;\n"
-		  ."if (largeur == undefined) {\n"
-		  ."  largeur = window.innerWidth;\n"
-		  ."  hauteur = window.innerHeight;}\n"
-		  ."if (largeur == undefined) {\n"
-		  ."  largeur = document.documentElement.clientWidth;\n"
-		  ."  hauteur = document.documentElement.clientHeight;}\n</SCRIPT>");
+		  ."}\n"
+		  ."largeur = largeur - " .(isset ($GLOBALS ['layout_largeur_sommaire']) ? (int) $GLOBALS ['layout_largeur_sommaire'] : 180) .";\n"
+		  ."hauteur = hauteur - " .(isset ($GLOBALS ['layout_hauteur_banniere']) ? (int) $GLOBALS ['layout_hauteur_banniere'] : 60) .";\n"
+		  ."if (largeur < 1) largeur = 1;\n"
+		  ."if (hauteur < 1) hauteur = 1;\n"
+		  ."</SCRIPT>");
 
 	$urlargs = "";
 	foreach ($_GET as $k => $a)
@@ -1680,35 +1715,17 @@ function sync_bin ()
 	}
 }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-function a_full_cadre ( // Passe en pleine fenêtre ou dans le cadre suivant l'état initial et celui souhaité
-	$ref, 
-	$aff, // Texte ou image aparaissant à l'écran
-	$bulle = '', // Infobulle y compris des '
+function a_full_cadre (
+	$ref,
+	$aff,
+	$bulle = '',
 	$cadre = false)
 {
-	global $site;
 	if (is_array ($aff))
 		$aff = $aff [$cadre];
-	if ($cadre)
-		return 
-			 "<SCRIPT>\n"
-			."	var stitle=\"$bulle\";\n"
-			."	if (window.name=='cadre')\n"
-			."		document.write('<A title=\"'+stitle+'\" href=$ref>$aff</A>');\n"
-			."	else\n"
-			."		document.write('<A target=cadre title=\"'+stitle+'\" href=$ref>$aff</A>');\n"
-			."</SCRIPT>\n";
-	else
-		return 
-			 "<SCRIPT>\n"
-			."	var stitle=\"$bulle\";\n"
-			."	if (window.name=='cadre')\n"
-			."		document.write('<A title=\"'+stitle+'\" href=../$site/?principale=" . urlencode ($ref) .">$aff</A>');\n"
-			."	else\n"
-			."		document.write('<A title=\"'+stitle+'\" href=$ref>$aff</A>');\n"
-			."</SCRIPT>\n";
+	$titre = $bulle != '' ? ' title="' .str_replace ('"', '&quot;', $bulle) .'"' : '';
+	return "<A$titre href=$ref>$aff</A>";
 }
-
 
 function doc_cle	// Ligne de commentaires associés à une clé d'un article
 	($cle,			// Clé

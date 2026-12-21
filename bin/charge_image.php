@@ -4,7 +4,7 @@
 //	$_POST ['meme serveur'] = true;
 	require_once ("../bin_/fonctions.php");
 
-	html_head_body ();
+	html_head_body ("#c0c0c0", false);
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 	$im = new Image ($A_img);

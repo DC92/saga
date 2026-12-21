@@ -74,5 +74,6 @@ Vous recevrez une copie de ce mail.<BR>
 			  ."</P></FORM>");
 	}
 ?>
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

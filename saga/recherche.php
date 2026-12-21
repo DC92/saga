@@ -102,5 +102,6 @@
 	
 </P>
 
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

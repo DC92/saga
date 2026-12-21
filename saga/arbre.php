@@ -44,6 +44,7 @@ function traite_date ($arg)
 function print_liste ($ind, $cles, $exclusions, $chsex)
 {
 	// Expression des clés ordonnées
+	if (!is_array ($ind) && !is_object ($ind)) return;
 	foreach (explode (' ', $cles) as $k)
 		if (isset ($ind [$k]))
 			print (strtr ("$k " .$ind [$k] ."<BR>", $chsex));
@@ -252,5 +253,6 @@ peut exiger un retrait immédiat, pour elle et ses enfants mineurs.
 Contactez moi à <A href="mailto:Webmestre@Cavailhez.Fr">Webmestre@Cavailhez.Fr</A>
 </FONT>
 
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

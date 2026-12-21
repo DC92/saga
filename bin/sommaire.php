@@ -1,12 +1,18 @@
 <?PHP // Syntaxe : sommaire.php?site=site&ouvre=222+41
 
 //	$_POST ['meme serveur'] = true;
+if (!isset ($GLOBALS ['layout_partiel']) || !$GLOBALS ['layout_partiel'])
+{
 	$A_ouvre = "";
 	require_once ("../bin_/fonctions.php");
-	$rsommaire = $sommaire = table ("sommaire");
-	ksort  ($sommaire,  SORT_STRING);
-	krsort ($rsommaire, SORT_STRING);
 	html_head_body ();
+}
+global $A_ouvre, $site, $niveau, $cible;
+$rsommaire = $sommaire = table ("sommaire");
+ksort  ($sommaire,  SORT_STRING);
+krsort ($rsommaire, SORT_STRING);
+if (!isset ($A_ouvre) || $A_ouvre === "")
+	$A_ouvre = isset ($sommaire ['1']) ? '1' : '';
 ?>
 
 <TABLE class=sommaire_tableau>
@@ -24,9 +30,9 @@
 <SCRIPT>
 <?PHP
 	$cible = array (
-		'Cadre' => 'principale',
-		'Fenetre' => '_top',
-		'Nouvelle' => '_blank=',
+		'Cadre' => '_self',
+		'Fenetre' => '_self',
+		'Nouvelle' => '_blank',
 		);
 
 	foreach ($rsommaire as $ordre => $item)
@@ -71,7 +77,7 @@ function entete (
 	$titre = isset ($item ['Titre']) ? $item ['Titre'] : "DEFAUT";
 	$cmmnt = isset ($item ['Commentaire']) ? " title='" .$item ['Commentaire'] ."'" : "";
 	if (isset ($item ['Lien']))
-		$titre = "<A class=sommaire target=" .is ($cible, is ($item, 'Fenetre'), 'principale') ." href=" .$item ['Lien'] ."$cmmnt>$titre</A>";
+		$titre = "<A class=sommaire target=" .is ($cible, is ($item, 'Fenetre'), '_self') ." href=" .$item ['Lien'] ."$cmmnt>$titre</A>";
 
 	print ("\nvar $of$ordre = "
 		  ."\"<TABLE cellspacing=0 class=sommaire>"
@@ -91,11 +97,17 @@ function entete (
 	print ("</TABLE>");
 
 	if (isset ($niveau) && $niveau >= 9)
-		print ("<A title='Modifier le sommaire' target=_top"
+		print ("<A title='Modifier le sommaire'"
 			  ." href=../bin/edit_table.php?site=$site&index=sommaire&retour=../$site/>"
 			  ."<IMG border=0 src=../bin/modifier.gif></A>");
 ?>
 <p style=margin-top:0><font color="#FFFF00" size="1">© Copyright 2007<br>Dominique Cavailhez</font></p>
 
+<?PHP
+if (!isset ($GLOBALS ['layout_partiel']) || !$GLOBALS ['layout_partiel'])
+{
+?>
 </BODY>
 </HTML>
+<?PHP
+}

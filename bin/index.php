@@ -40,7 +40,7 @@
 				$file [0] != '.' &&
 				$file != 'bin' /*&&
 				stristr ($_SERVER ['REQUEST_URI'], $file)*/)
-					print ("<P class=texte><A target=_top href=../$file/>$self->srv/$file/</A></P>");
+					print ("<P class=texte><A href=../$file/>$self->srv/$file/</A></P>");
 			closedir($dh);
 		}
 
@@ -53,5 +53,6 @@
 	sync_bin ();
 ?>
 
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>

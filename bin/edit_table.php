@@ -23,10 +23,10 @@
 	}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	print ("<P align=center class=titre>Edition de la <A target=_top href=edit_table.php title='Edition de toutes les tables'>table</A>");
+	print ("<P align=center class=titre>Edition de la <A href=edit_table.php title='Edition de toutes les tables'>table</A>");
 	if (isset ($site))
-		print (" <A target=_top href=../$site/ title='Lancer le site''>$site</A> :"
-			  ." <A target=_top href=$S_SCRIPT_NAME?site=$site title='Edition des tables de $site'>data</A>");
+		print (" <A href=../$site/ title='Lancer le site''>$site</A> :"
+			  ." <A href=$S_SCRIPT_NAME?site=$site title='Edition des tables de $site'>data</A>");
 	if (isset ($AP_index))
 		print (str_replace ("/", "] [", " ['$AP_index']"));
 	print ("</P>");
@@ -71,7 +71,7 @@
 						if (!is_array ($val))
 							dump ($val, $indexp);
 						else
-							print ("<A target=_top href=$S_SCRIPT_NAME?site=$site&index=$new_index>$indexp</A>");
+							print ("<A href=$S_SCRIPT_NAME?site=$site&index=$new_index>$indexp</A>");
 					print ("</P></TD>");
 				}
 			print ("</TR>");
@@ -138,5 +138,6 @@
 
 //	make_server ();
 ?>	
+<?PHP html_fin_layout (); ?>
 </BODY>
 </HTML>
