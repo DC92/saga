@@ -1,4 +1,5 @@
-<?php    
+<?php
+	header ("Content-Type: text/html; charset=windows-1252");
 	$erreurs = array (
 		101 => "le serveur a changé de protocoles",
 		202 => "requête achevée de manière asynchrone (TBS)",

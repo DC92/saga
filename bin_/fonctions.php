@@ -849,6 +849,8 @@ function nom_niveau ($n)
 // Développe les balises HTML HEAD BODY
 function html_head_body ($couleur_fond = "#c0c0c0")
 {
+	if (!headers_sent ())
+		header ("Content-Type: text/html; charset=windows-1252");
 	global $S_SERVER_NAME, $S_SCRIPT_NAME, $site;
 	$nscript = explode ("/", $S_SCRIPT_NAME);
 	$snscript = $nscript [count ($nscript) - 1];

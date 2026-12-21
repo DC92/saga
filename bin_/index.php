@@ -1,5 +1,6 @@
 <?PHP 	// Syntaxe : ../site/?principale=url
 		// Modéle à recopier dans le répertoire de base du site
+	header ("Content-Type: text/html; charset=windows-1252");
 	require_once ("../bin_/fonctions.php");
 	$f = table ("format");
 ?>
